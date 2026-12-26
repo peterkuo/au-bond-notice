@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="AU Rental Bond & Notice — Australian state-by-state rental bond caps, 12-month rent increase limits, and tenant/landlord notice period calculator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AU Rental Bond &amp; Notice">
+  <meta property="og:description" content="Calculate Australian residential rental bond caps, rent increase dates, and notice periods across NSW, VIC, QLD, WA, SA, TAS, ACT &amp; NT offline.">
+  <title>AU Rental Bond &amp; Notice</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">AU Rental Bond &amp; Notice</strong>
+          <span class="region-badge" data-text="regionBadge">AU Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help &amp; State Rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Maximum legal rental bond</span>
+        <span id="bondTierPill" class="status-pill" data-tier="standard">4-week cap</span>
+      </div>
+      <div class="hero-metric">
+        <output id="bondValue" dir="ltr">$2,600</output>
+        <span id="bondFormula" class="sub-metric"></span>
+      </div>
+      <div class="hero-sub">
+        <span id="petBondNote" class="muted"></span>
+      </div>
+      <div class="hero-foot">
+        <span class="muted" data-text="rentCapLabel">Rent increase limit</span>
+        <strong id="rentRuleSummary" class="num" dir="ltr">Once every 12 months · 60 days</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="stateLabel">State / Territory (Australia)</span>
+        <div class="state-grid" role="group" aria-label="Australian state or territory">
+          <button type="button" class="state-btn" data-state="NSW"><strong>NSW</strong><small>Fair Trading</small></button>
+          <button type="button" class="state-btn" data-state="VIC"><strong>VIC</strong><small>CAV</small></button>
+          <button type="button" class="state-btn" data-state="QLD"><strong>QLD</strong><small>RTA</small></button>
+          <button type="button" class="state-btn" data-state="WA"><strong>WA</strong><small>DMIRS</small></button>
+          <button type="button" class="state-btn" data-state="SA"><strong>SA</strong><small>CBS</small></button>
+          <button type="button" class="state-btn" data-state="TAS"><strong>TAS</strong><small>CBOS</small></button>
+          <button type="button" class="state-btn" data-state="ACT"><strong>ACT</strong><small>Access</small></button>
+          <button type="button" class="state-btn" data-state="NT"><strong>NT</strong><small>Consumer</small></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="weeklyRent" class="label" data-text="rentLabel">Weekly rent (AUD)</label>
+        <div class="stepper">
+          <button id="rentDown" type="button" aria-label="-$50">−$50</button>
+          <input id="weeklyRent" type="number" inputmode="numeric" min="100" max="10000" step="10" value="650">
+          <button id="rentUp" type="button" aria-label="+$50">+$50</button>
+        </div>
+        <input id="rentRange" type="range" min="200" max="2000" step="10" value="650" aria-label="Weekly rent slider">
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <span class="label" data-text="leaseLabel">Lease type</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-lease="periodic" data-text="leasePeriodic">Periodic (rolling)</button>
+            <button type="button" class="mode-btn" data-lease="fixed" data-text="leaseFixed">End of fixed term</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="petLabel">Pets on lease</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-pet="no" data-text="petNo">No pets</button>
+            <button type="button" class="mode-btn" data-pet="yes" data-text="petYes">With pet(s)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="refDate" class="label" data-text="dateLabel">Notice / Last increase date</label>
+        <div class="date-row">
+          <input id="refDate" type="date">
+          <button id="todayBtn" type="button" class="btn-ghost" data-text="todayBtn">Today</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 id="chartTitle" class="chart-title">Required Notice Windows (NSW)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-tenant"></i><span data-text="legendTenant">Tenant</span></span>
+          <span class="leg-item"><i class="swatch swatch-rent"></i><span data-text="legendRent">Rent hike</span></span>
+          <span class="leg-item"><i class="swatch swatch-landlord"></i><span data-text="legendLandlord">Landlord</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="noticeSvg" viewBox="0 0 640 164" role="img" aria-label="Notice period comparison chart"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="cardTenantVacate">Tenant notice to vacate</span>
+          <strong id="bdTenantNotice" class="num accent-text" dir="ltr">21 days</strong>
+          <small id="bdTenantDate" class="muted num"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="cardLandlordVacate">Landlord notice to vacate</span>
+          <strong id="bdLandlordNotice" class="num" dir="ltr">90 days</strong>
+          <small id="bdLandlordDate" class="muted num"></small>
+          <small id="bdGroundsNote" class="tag-note"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="cardRentNotice">Rent increase notice</span>
+          <strong id="bdRentNotice" class="num" dir="ltr">60 days</strong>
+          <small id="bdRentDate" class="muted num"></small>
+          <small id="bdRentExtra" class="tag-note"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="cardRentFreq">Next 12m / 6m eligible date</span>
+          <strong id="bdRentFreq" class="num" dir="ltr">12 months</strong>
+          <small id="bdFreqDate" class="muted num"></small>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; State Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      <span data-text="share">Share</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="sourcesHeading">Applicable Region &amp; Official Sources (AU)</h3>
+      <p data-text="sourcesBody"></p>
+      <h3 data-text="notesHeading">Key State Exceptions (2025–2026)</h3>
+      <p data-text="notesBody"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="au-bond-notice.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=au-bond-notice&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
