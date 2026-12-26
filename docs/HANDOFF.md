@@ -47,3 +47,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs au-bond-notice
 ## 已知限制與下一步
 - 各州特定違約（breach / rent arrears）或特殊房型（boarding houses / rooming accommodation）之縮短通知期未列入一般住宅試算，已於免責聲明提醒以各州主管機關最新條文與租約為準。
 - 下一步：由「GH 發布員」依序建倉 `peterkuo/au-bond-notice`、推送 `main`、啟用 GitHub Pages 並投遞 `directory-queue`（標記 `data-region="AU"`、`Beta`）；日後轉正前可補 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T18:56:16.320Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/au-bond-notice（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/au-bond-notice/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs au-bond-notice --sync --queue` 投遞至 `webApps` 待合批收錄。
