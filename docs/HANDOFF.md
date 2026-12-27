@@ -5,7 +5,7 @@
 - **Slug / 預期 Repo**：`au-bond-notice` / `peterkuo/au-bond-notice`
 - **地區分類**：**(A) 類硬地區限定 App**，ISO 3166-1 alpha-2 地區代碼：**`AU`**（公開清單 `webApps` 標記 `data-region="AU"`）。
 - **語系政策**：產品內文 UI 支援 `[en]`（首選語系不支援時自動回退 `en`）；`tools/directory-names.json` 已填齊全 18 語系簡短名稱並附澳洲地區標示（`AU`／澳洲／オーストラリア等）。
-- **目前版本**：`v001 · Beta`（`version.js` 為 `v001`，頁首純文字低調顯示 `v001 · Beta by TaiOne`）。
+- **目前版本**：`v002 · Beta`（`version.js` 為 `v002`，頁首純文字低調顯示 `v002 · Beta by TaiOne`；已封存 `history/v001.html`）。
 
 ## 檔案分工、資料保存與離線單檔
 - `calc.js`：澳洲 8 州／領地（NSW, VIC, QLD, WA, SA, TAS, ACT, NT）押金上限、高租門檻、寵物押金、調漲頻率與退租通知期純運算引擎（含 UTC 安全日期加減與閏年／月底夾緊）。
@@ -55,3 +55,8 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs au-bond-notice
 - **正式網址**：https://peterkuo.github.io/au-bond-notice/
 - **發布版號**：v001
 - **公關佇列**：已透過 `publish-app.mjs au-bond-notice --sync --queue` 投遞至 `webApps` 待合批收錄。
+
+## Wave 3 底線修繕紀錄（v002）
+- 補齊全域 `[hidden] { display: none !important; }`（R105）與 `#toast:not(:popover-open):not(.show) { display: none }`（R154）。
+- 統一 `locales.js` 與 `app.js` 佔位符語法（`${rent}` / `${thresh}` / `${pet}` → `{rent}` / `{thresh}` / `{pet}` 並於呼叫端補 `$`，畫面輸出不變，消除 R149 錯位與混用警告）。
+- 封存 `v001`（`d6250d2`）至 `history/v001.html`，重建 `offline.html`；`verify.mjs` 19/19 PASS、`stability-lint` 0 error、`stability-smoke` 8/8 gates PASS。

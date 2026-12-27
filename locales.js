@@ -20,11 +20,11 @@ const messages = {
     "tierMonth": "1-month cap",
     "tierHighRent6w": "6-week high-rent cap",
     "tierUncapped": "Uncapped (high rent)",
-    "formulaWeeks": "${rent}/wk × 4 weeks ({board})",
-    "formulaMonth": "${rent}/wk × 52 ÷ 12 ({board})",
-    "formulaSixWeeks": "${rent}/wk × 6 weeks (>${thresh}/wk · {board})",
-    "formulaUncapped": "Rent > ${thresh}/wk: no statutory cap (negotiable · {board})",
-    "petBondIncluded": "+ ${pet} pet bond included",
+    "formulaWeeks": "{rent}/wk × 4 weeks ({board})",
+    "formulaMonth": "{rent}/wk × 52 ÷ 12 ({board})",
+    "formulaSixWeeks": "{rent}/wk × 6 weeks (>{thresh}/wk · {board})",
+    "formulaUncapped": "Rent > {thresh}/wk: no statutory cap (negotiable · {board})",
+    "petBondIncluded": "+ {pet} pet bond included",
     "petBondProhibited": "Pet bond: $0 (prohibited in {state})",
     "rentCapLabel": "Rent increase limit",
     "rentFreq12": "Once every 12 months",
@@ -92,7 +92,7 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "AU Rental Bond & Notice ({state} · {lease})\nWeekly rent: ${rent}/wk · Max bond: {bond}\nTenant vacate: {tenantNotice} (earliest {tenantDate})\nLandlord vacate: {landlordNotice} (earliest {landlordDate})\nRent increase: {rentNotice}, max 1/{freq}m (effective {rentDate}; next {freq}m cycle {freqDate})"
+    "summaryTemplate": "AU Rental Bond & Notice ({state} · {lease})\nWeekly rent: {rent}/wk · Max bond: {bond}\nTenant vacate: {tenantNotice} (earliest {tenantDate})\nLandlord vacate: {landlordNotice} (earliest {landlordDate})\nRent increase: {rentNotice}, max 1/{freq}m (effective {rentDate}; next {freq}m cycle {freqDate})"
   }
 };
 

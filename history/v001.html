@@ -1,0 +1,1715 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="AU Rental Bond & Notice — Australian state-by-state rental bond caps, 12-month rent increase limits, and tenant/landlord notice period calculator.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="AU Rental Bond &amp; Notice">
+  <meta property="og:description" content="Calculate Australian residential rental bond caps, rent increase dates, and notice periods across NSW, VIC, QLD, WA, SA, TAS, ACT &amp; NT offline.">
+  <title>AU Rental Bond &amp; Notice</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], input[type="date"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 8px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-tier="high-rent-6w"],
+.status-pill[data-tier="uncapped"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#bondValue {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.9rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-sub { min-height: 1.2em }
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.state-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.state-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 7px 4px;
+  min-height: 48px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.state-btn strong { font-size: 0.95rem }
+.state-btn small { font-size: 0.68rem; color: var(--muted); line-height: 1.15 }
+
+.state-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.state-btn[aria-pressed="true"] small { color: #e6eee9 }
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 56px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 8px;
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.date-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.date-row input[type="date"] {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item { display: inline-flex; align-items: center; gap: 4px }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px }
+.swatch-tenant { background: var(--accent) }
+.swatch-rent { background: #b87b24 }
+.swatch-landlord { background: #4a5d52 }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#noticeSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 3px;
+  align-content: start;
+}
+
+.bd-cell > span { font-size: 0.76rem; color: var(--muted) }
+.bd-cell > strong { font-size: 0.95rem }
+
+.tag-note {
+  font-size: 0.74rem;
+  color: var(--warn);
+  line-height: 1.3;
+}
+.tag-note.is-safe { color: var(--accent) }
+.tag-note:empty { display: none }
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .two-col { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: 1fr }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: .75rem;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">AU Rental Bond &amp; Notice</strong>
+          <span class="region-badge" data-text="regionBadge">AU Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help &amp; State Rules" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Maximum legal rental bond</span>
+        <span id="bondTierPill" class="status-pill" data-tier="standard">4-week cap</span>
+      </div>
+      <div class="hero-metric">
+        <output id="bondValue" dir="ltr">$2,600</output>
+        <span id="bondFormula" class="sub-metric"></span>
+      </div>
+      <div class="hero-sub">
+        <span id="petBondNote" class="muted"></span>
+      </div>
+      <div class="hero-foot">
+        <span class="muted" data-text="rentCapLabel">Rent increase limit</span>
+        <strong id="rentRuleSummary" class="num" dir="ltr">Once every 12 months · 60 days</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <span class="label" data-text="stateLabel">State / Territory (Australia)</span>
+        <div class="state-grid" role="group" aria-label="Australian state or territory">
+          <button type="button" class="state-btn" data-state="NSW"><strong>NSW</strong><small>Fair Trading</small></button>
+          <button type="button" class="state-btn" data-state="VIC"><strong>VIC</strong><small>CAV</small></button>
+          <button type="button" class="state-btn" data-state="QLD"><strong>QLD</strong><small>RTA</small></button>
+          <button type="button" class="state-btn" data-state="WA"><strong>WA</strong><small>DMIRS</small></button>
+          <button type="button" class="state-btn" data-state="SA"><strong>SA</strong><small>CBS</small></button>
+          <button type="button" class="state-btn" data-state="TAS"><strong>TAS</strong><small>CBOS</small></button>
+          <button type="button" class="state-btn" data-state="ACT"><strong>ACT</strong><small>Access</small></button>
+          <button type="button" class="state-btn" data-state="NT"><strong>NT</strong><small>Consumer</small></button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="weeklyRent" class="label" data-text="rentLabel">Weekly rent (AUD)</label>
+        <div class="stepper">
+          <button id="rentDown" type="button" aria-label="-$50">−$50</button>
+          <input id="weeklyRent" type="number" inputmode="numeric" min="100" max="10000" step="10" value="650">
+          <button id="rentUp" type="button" aria-label="+$50">+$50</button>
+        </div>
+        <input id="rentRange" type="range" min="200" max="2000" step="10" value="650" aria-label="Weekly rent slider">
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <span class="label" data-text="leaseLabel">Lease type</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-lease="periodic" data-text="leasePeriodic">Periodic (rolling)</button>
+            <button type="button" class="mode-btn" data-lease="fixed" data-text="leaseFixed">End of fixed term</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="petLabel">Pets on lease</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-pet="no" data-text="petNo">No pets</button>
+            <button type="button" class="mode-btn" data-pet="yes" data-text="petYes">With pet(s)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="refDate" class="label" data-text="dateLabel">Notice / Last increase date</label>
+        <div class="date-row">
+          <input id="refDate" type="date">
+          <button id="todayBtn" type="button" class="btn-ghost" data-text="todayBtn">Today</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 id="chartTitle" class="chart-title">Required Notice Windows (NSW)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-tenant"></i><span data-text="legendTenant">Tenant</span></span>
+          <span class="leg-item"><i class="swatch swatch-rent"></i><span data-text="legendRent">Rent hike</span></span>
+          <span class="leg-item"><i class="swatch swatch-landlord"></i><span data-text="legendLandlord">Landlord</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="noticeSvg" viewBox="0 0 640 164" role="img" aria-label="Notice period comparison chart"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="cardTenantVacate">Tenant notice to vacate</span>
+          <strong id="bdTenantNotice" class="num accent-text" dir="ltr">21 days</strong>
+          <small id="bdTenantDate" class="muted num"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="cardLandlordVacate">Landlord notice to vacate</span>
+          <strong id="bdLandlordNotice" class="num" dir="ltr">90 days</strong>
+          <small id="bdLandlordDate" class="muted num"></small>
+          <small id="bdGroundsNote" class="tag-note"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="cardRentNotice">Rent increase notice</span>
+          <strong id="bdRentNotice" class="num" dir="ltr">60 days</strong>
+          <small id="bdRentDate" class="muted num"></small>
+          <small id="bdRentExtra" class="tag-note"></small>
+        </div>
+        <div class="bd-cell">
+          <span data-text="cardRentFreq">Next 12m / 6m eligible date</span>
+          <strong id="bdRentFreq" class="num" dir="ltr">12 months</strong>
+          <small id="bdFreqDate" class="muted num"></small>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; State Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button">
+      <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      <span data-text="share">Share</span>
+    </button>
+
+    <section class="help-section">
+      <h3 data-text="sourcesHeading">Applicable Region &amp; Official Sources (AU)</h3>
+      <p data-text="sourcesBody"></p>
+      <h3 data-text="notesHeading">Key State Exceptions (2025–2026)</h3>
+      <p data-text="notesBody"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=au-bond-notice&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Australia-specific app: UI supports English (en) only.
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "AU Rental Bond & Notice",
+    "regionBadge": "AU Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & State Rules",
+    "close": "Close",
+    "share": "Share",
+    "shareCopied": "Summary link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "heroLabel": "Maximum legal rental bond",
+    "bondUncapped": "Uncapped",
+    "tierStandard": "4-week cap",
+    "tierMonth": "1-month cap",
+    "tierHighRent6w": "6-week high-rent cap",
+    "tierUncapped": "Uncapped (high rent)",
+    "formulaWeeks": "${rent}/wk × 4 weeks ({board})",
+    "formulaMonth": "${rent}/wk × 52 ÷ 12 ({board})",
+    "formulaSixWeeks": "${rent}/wk × 6 weeks (>${thresh}/wk · {board})",
+    "formulaUncapped": "Rent > ${thresh}/wk: no statutory cap (negotiable · {board})",
+    "petBondIncluded": "+ ${pet} pet bond included",
+    "petBondProhibited": "Pet bond: $0 (prohibited in {state})",
+    "rentCapLabel": "Rent increase limit",
+    "rentFreq12": "Once every 12 months",
+    "rentFreq6": "Once every 6 months (NT)",
+    "stateLabel": "State / Territory (Australia)",
+    "rentLabel": "Weekly rent (AUD)",
+    "leaseLabel": "Lease type",
+    "leasePeriodic": "Periodic (rolling)",
+    "leaseFixed": "End of fixed term",
+    "petLabel": "Pets on lease",
+    "petNo": "No pets",
+    "petYes": "With pet(s)",
+    "dateLabel": "Notice / Last increase date",
+    "todayBtn": "Today",
+    "chartTitle": "Required Notice Windows ({state})",
+    "legendTenant": "Tenant",
+    "legendRent": "Rent hike",
+    "legendLandlord": "Landlord",
+    "barTenant": "Tenant vacate",
+    "barRent": "Rent increase",
+    "barLandlord": "Landlord vacate",
+    "daysShort": "{d}d",
+    "cardTenantVacate": "Tenant notice to vacate",
+    "cardLandlordVacate": "Landlord notice to vacate",
+    "cardRentNotice": "Rent increase notice",
+    "cardRentFreq": "Next 12m / 6m eligible date",
+    "earliestDate": "Earliest: {date}",
+    "noGroundsBanned": "Prescribed statutory ground required",
+    "noGroundsAllowed": "No-grounds termination permitted",
+    "rentFormTag": "Mandatory prescribed form required",
+    "rentCpiTag": "Capped at 110% Canberra Rent CPI growth",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset to defaults.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Australia 2025–2026 tenancy rules). Not formal legal, tax, or financial advice.",
+    "sourcesHeading": "Applicable Region & Official Sources (AU)",
+    "sourcesBody": "Built exclusively for Australian residential tenancies (NSW, VIC, QLD, WA, SA, TAS, ACT, NT) using 2025–2026 statutory caps and notice baselines: NSW Fair Trading, Consumer Affairs Victoria, RTA Queensland, Consumer Protection WA, CBS South Australia, CBOS Tasmania, Access Canberra, and NT Consumer Affairs. Local estimate only — not formal legal advice. Always check your state authority or current lease before serving notices.",
+    "notesHeading": "Key State Exceptions (2025–2026)",
+    "notesBody": "High-rent bond exceptions apply only in SA (> $800/wk → 6 weeks), VIC (> $900/wk → uncapped), and WA (> $1,200/wk → uncapped). Only WA permits a separate pet bond (up to $350). QLD rent increases are capped at once every 12 months per property (not reset by renewal). NT allows rent increases every 6 months with 30 days notice.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "AU Rental Bond & Notice ({state} · {lease})\nWeekly rent: ${rent}/wk · Max bond: {bond}\nTenant vacate: {tenantNotice} (earliest {tenantDate})\nLandlord vacate: {landlordNotice} (earliest {landlordDate})\nRent increase: {rentNotice}, max 1/{freq}m (effective {rentDate}; next {freq}m cycle {freqDate})"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Pure deterministic Australian residential tenancy rules engine (2025-2026 baseline).
+// Covers all 8 jurisdictions: NSW, VIC, QLD, WA, SA, TAS, ACT, NT.
+
+const STATE_ORDER = Object.freeze(['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT']);
+
+const STATES = Object.freeze({
+  NSW: Object.freeze({
+    code: 'NSW',
+    name: 'New South Wales',
+    regulator: 'NSW Fair Trading',
+    bondBoard: 'Rental Bonds Online',
+    formulaType: 'weeks',
+    bondWeeks: 4,
+    highRentThreshold: null,
+    highRentCap: 'none',
+    petBondMax: 0,
+    petBondNote: 'Separate pet bonds prohibited',
+    rentFreqMonths: 12,
+    rentNoticeDays: 60,
+    rentNoticeLabel: '60 days',
+    rentFormRequired: false,
+    rentCpiCap: false,
+    rentRuleNote: 'Max once every 12 months across fixed & periodic leases; 60 days written notice.',
+    tenantPeriodicDays: 21,
+    tenantFixedDays: 14,
+    tenantPeriodicLabel: '21 days',
+    tenantFixedLabel: '14 days (by end date)',
+    landlordPeriodicDays: 90,
+    landlordFixedDays: 90,
+    landlordFixedShortDays: 60,
+    landlordPeriodicLabel: '90 days (prescribed ground)',
+    landlordFixedLabel: '60d (<=6m) / 90d (>6m) + ground',
+    noGroundsPeriodic: false,
+    noGroundsFixed: false
+  }),
+  VIC: Object.freeze({
+    code: 'VIC',
+    name: 'Victoria',
+    regulator: 'Consumer Affairs Victoria',
+    bondBoard: 'RTBA',
+    formulaType: 'month52_12',
+    bondWeeks: 4,
+    highRentThreshold: 900,
+    highRentCap: 'uncapped',
+    petBondMax: 0,
+    petBondNote: 'Separate pet bonds prohibited',
+    rentFreqMonths: 12,
+    rentNoticeDays: 90,
+    rentNoticeLabel: '90 days',
+    rentFormRequired: true,
+    rentCpiCap: false,
+    rentRuleNote: 'Max once every 12 months; 90 days written notice on mandatory CAV form.',
+    tenantPeriodicDays: 28,
+    tenantFixedDays: 28,
+    tenantPeriodicLabel: '28 days',
+    tenantFixedLabel: '28 days (by end date)',
+    landlordPeriodicDays: 90,
+    landlordFixedDays: 90,
+    landlordPeriodicLabel: '90 days (prescribed ground)',
+    landlordFixedLabel: '90 days (prescribed ground)',
+    noGroundsPeriodic: false,
+    noGroundsFixed: false
+  }),
+  QLD: Object.freeze({
+    code: 'QLD',
+    name: 'Queensland',
+    regulator: 'RTA Queensland',
+    bondBoard: 'RTA Web Services',
+    formulaType: 'weeks',
+    bondWeeks: 4,
+    highRentThreshold: null,
+    highRentCap: 'none',
+    petBondMax: 0,
+    petBondNote: 'Separate pet bonds prohibited',
+    rentFreqMonths: 12,
+    rentNoticeDays: 60,
+    rentNoticeLabel: '2 months (60 days)',
+    rentFormRequired: false,
+    rentCpiCap: false,
+    rentRuleNote: 'Max once every 12 months per property (not reset on renewal); 2 months written notice.',
+    tenantPeriodicDays: 14,
+    tenantFixedDays: 14,
+    tenantPeriodicLabel: '14 days',
+    tenantFixedLabel: '14 days (by end date)',
+    landlordPeriodicDays: 60,
+    landlordFixedDays: 60,
+    landlordPeriodicLabel: '2 months (60 days + ground)',
+    landlordFixedLabel: '2 months (60 days + ground)',
+    noGroundsPeriodic: false,
+    noGroundsFixed: false
+  }),
+  WA: Object.freeze({
+    code: 'WA',
+    name: 'Western Australia',
+    regulator: 'Consumer Protection WA',
+    bondBoard: 'BondsOnline',
+    formulaType: 'weeks',
+    bondWeeks: 4,
+    highRentThreshold: 1200,
+    highRentCap: 'uncapped',
+    petBondMax: 350,
+    petBondNote: 'Up to $350 pet bond allowed (Mar 2026 rule)',
+    rentFreqMonths: 12,
+    rentNoticeDays: 60,
+    rentNoticeLabel: '60 days',
+    rentFormRequired: true,
+    rentCpiCap: false,
+    rentRuleNote: 'Max once every 12 months across renewals; 60 days notice on mandatory Form 10.',
+    tenantPeriodicDays: 21,
+    tenantFixedDays: 30,
+    tenantPeriodicLabel: '21 days',
+    tenantFixedLabel: '30 days before expiry',
+    landlordPeriodicDays: 60,
+    landlordFixedDays: 30,
+    landlordPeriodicLabel: '60 days (no-grounds allowed)',
+    landlordFixedLabel: '30 days before expiry (Form 1C)',
+    noGroundsPeriodic: true,
+    noGroundsFixed: true
+  }),
+  SA: Object.freeze({
+    code: 'SA',
+    name: 'South Australia',
+    regulator: 'CBS South Australia',
+    bondBoard: 'Residential Bonds Online',
+    formulaType: 'weeks',
+    bondWeeks: 4,
+    highRentThreshold: 800,
+    highRentCap: '6weeks',
+    highRentWeeks: 6,
+    petBondMax: 0,
+    petBondNote: 'Separate pet bonds prohibited',
+    rentFreqMonths: 12,
+    rentNoticeDays: 60,
+    rentNoticeLabel: '60 days',
+    rentFormRequired: false,
+    rentCpiCap: false,
+    rentRuleNote: 'Max once every 12 months; 60 days written notice.',
+    tenantPeriodicDays: 28,
+    tenantFixedDays: 28,
+    tenantPeriodicLabel: '28 days (7d if served notice)',
+    tenantFixedLabel: '28 days before expiry',
+    landlordPeriodicDays: 60,
+    landlordFixedDays: 60,
+    landlordPeriodicLabel: '60-90 days (prescribed ground)',
+    landlordFixedLabel: '60 days (prescribed ground)',
+    noGroundsPeriodic: false,
+    noGroundsFixed: false
+  }),
+  TAS: Object.freeze({
+    code: 'TAS',
+    name: 'Tasmania',
+    regulator: 'CBOS Tasmania',
+    bondBoard: 'MyBond',
+    formulaType: 'weeks',
+    bondWeeks: 4,
+    highRentThreshold: null,
+    highRentCap: 'none',
+    petBondMax: 0,
+    petBondNote: 'Separate pet bonds prohibited',
+    rentFreqMonths: 12,
+    rentNoticeDays: 60,
+    rentNoticeLabel: '60 days',
+    rentFormRequired: false,
+    rentCpiCap: false,
+    rentRuleNote: 'Max once every 12 months; 60 days written notice.',
+    tenantPeriodicDays: 14,
+    tenantFixedDays: 14,
+    tenantPeriodicLabel: '14 days',
+    tenantFixedLabel: '14 days / check lease expiry',
+    landlordPeriodicDays: 42,
+    landlordFixedDays: 42,
+    landlordPeriodicLabel: '42 clear days (ground + proof)',
+    landlordFixedLabel: '42 clear days (ground + proof)',
+    noGroundsPeriodic: false,
+    noGroundsFixed: false
+  }),
+  ACT: Object.freeze({
+    code: 'ACT',
+    name: 'Australian Capital Territory',
+    regulator: 'Access Canberra',
+    bondBoard: 'ACT Revenue Office',
+    formulaType: 'weeks',
+    bondWeeks: 4,
+    highRentThreshold: null,
+    highRentCap: 'none',
+    petBondMax: 0,
+    petBondNote: 'Separate pet bonds prohibited',
+    rentFreqMonths: 12,
+    rentNoticeDays: 56,
+    rentNoticeLabel: '8 weeks (56 days)',
+    rentFormRequired: false,
+    rentCpiCap: true,
+    rentRuleNote: 'Max once every 12 months; 8 wks notice; capped at 110% Canberra Rent CPI growth unless agreed/ACAT.',
+    tenantPeriodicDays: 21,
+    tenantFixedDays: 21,
+    tenantPeriodicLabel: '3 weeks (21 days)',
+    tenantFixedLabel: '3 weeks (21 days)',
+    landlordPeriodicDays: 56,
+    landlordFixedDays: 56,
+    landlordPeriodicLabel: '8-26 weeks (prescribed ground)',
+    landlordFixedLabel: '8-26 weeks (prescribed ground)',
+    noGroundsPeriodic: false,
+    noGroundsFixed: false
+  }),
+  NT: Object.freeze({
+    code: 'NT',
+    name: 'Northern Territory',
+    regulator: 'NT Consumer Affairs',
+    bondBoard: 'NT Bond Scheme',
+    formulaType: 'weeks',
+    bondWeeks: 4,
+    highRentThreshold: null,
+    highRentCap: 'none',
+    petBondMax: 0,
+    petBondNote: 'Separate pet bonds prohibited',
+    rentFreqMonths: 6,
+    rentNoticeDays: 30,
+    rentNoticeLabel: '30 days',
+    rentFormRequired: false,
+    rentCpiCap: false,
+    rentRuleNote: 'Outlier: allowed once every 6 months with 30 days written notice.',
+    tenantPeriodicDays: 14,
+    tenantFixedDays: 14,
+    tenantPeriodicLabel: '14 days',
+    tenantFixedLabel: '14 days (by end date)',
+    landlordPeriodicDays: 60,
+    landlordFixedDays: 60,
+    landlordPeriodicLabel: '60 days (no-fault allowed)',
+    landlordFixedLabel: '60 days before expiry',
+    noGroundsPeriodic: true,
+    noGroundsFixed: true
+  })
+});
+
+function todayIsoDate() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function parseIsoDate(iso) {
+  if (typeof iso !== 'string') return null;
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const utc = new Date(Date.UTC(y, mo - 1, d));
+  if (utc.getUTCFullYear() !== y || utc.getUTCMonth() !== mo - 1 || utc.getUTCDate() !== d) {
+    return null;
+  }
+  return utc;
+}
+
+function toIsoDate(utcDate) {
+  const y = utcDate.getUTCFullYear();
+  const m = String(utcDate.getUTCMonth() + 1).padStart(2, '0');
+  const d = String(utcDate.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function addDays(isoDate, days) {
+  const base = parseIsoDate(isoDate) || parseIsoDate(todayIsoDate());
+  const next = new Date(base.getTime() + Math.trunc(days) * 86400000);
+  return toIsoDate(next);
+}
+
+function addMonths(isoDate, months) {
+  const base = parseIsoDate(isoDate) || parseIsoDate(todayIsoDate());
+  const y = base.getUTCFullYear();
+  const m = base.getUTCMonth();
+  const d = base.getUTCDate();
+  const targetMonthIndex = m + Math.trunc(months);
+  const firstOfTarget = new Date(Date.UTC(y, targetMonthIndex, 1));
+  const lastDayOfTarget = new Date(Date.UTC(firstOfTarget.getUTCFullYear(), firstOfTarget.getUTCMonth() + 1, 0)).getUTCDate();
+  const clampedDay = Math.min(d, lastDayOfTarget);
+  return toIsoDate(new Date(Date.UTC(firstOfTarget.getUTCFullYear(), firstOfTarget.getUTCMonth(), clampedDay)));
+}
+
+const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatAusDate(isoDate) {
+  const utc = parseIsoDate(isoDate);
+  if (!utc) return isoDate;
+  const dow = SHORT_DAYS[utc.getUTCDay()];
+  const day = utc.getUTCDate();
+  const mon = SHORT_MONTHS[utc.getUTCMonth()];
+  const year = utc.getUTCFullYear();
+  return `${dow}, ${day} ${mon} ${year}`;
+}
+
+function normalizeConfig(raw = {}) {
+  const stateCode = Object.hasOwn(STATES, raw.stateCode) ? raw.stateCode : 'NSW';
+  const rentNum = Number(raw.weeklyRent);
+  const weeklyRent = Number.isFinite(rentNum) ? Math.min(10000, Math.max(100, Math.round(rentNum))) : 650;
+  const leaseType = raw.leaseType === 'fixed' ? 'fixed' : 'periodic';
+  const hasPet = Boolean(raw.hasPet);
+  const parsedDate = parseIsoDate(raw.refDate);
+  const refDate = parsedDate ? toIsoDate(parsedDate) : todayIsoDate();
+  return { stateCode, weeklyRent, leaseType, hasPet, refDate };
+}
+
+function computeBondAndNotice(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const rule = STATES[config.stateCode];
+  const rent = config.weeklyRent;
+
+  let baseBond = null;
+  let bondTier = 'standard';
+  let bondFormulaKey = 'formulaWeeks';
+
+  if (rule.highRentThreshold !== null && rent > rule.highRentThreshold) {
+    if (rule.highRentCap === 'uncapped') {
+      baseBond = null;
+      bondTier = 'uncapped';
+      bondFormulaKey = 'formulaUncapped';
+    } else if (rule.highRentCap === '6weeks') {
+      baseBond = rent * rule.highRentWeeks;
+      bondTier = 'high-rent-6w';
+      bondFormulaKey = 'formulaSixWeeks';
+    }
+  } else if (rule.formulaType === 'month52_12') {
+    baseBond = Math.round((rent * 52) / 12);
+    bondTier = 'month';
+    bondFormulaKey = 'formulaMonth';
+  } else {
+    baseBond = rent * rule.bondWeeks;
+    bondTier = 'standard';
+    bondFormulaKey = 'formulaWeeks';
+  }
+
+  const petBond = config.hasPet ? rule.petBondMax : 0;
+  const totalMaxBond = baseBond === null ? null : baseBond + petBond;
+
+  const isFixed = config.leaseType === 'fixed';
+  const tenantNoticeDays = isFixed ? rule.tenantFixedDays : rule.tenantPeriodicDays;
+  const tenantNoticeLabel = isFixed ? rule.tenantFixedLabel : rule.tenantPeriodicLabel;
+  const landlordNoticeDays = isFixed ? rule.landlordFixedDays : rule.landlordPeriodicDays;
+  const landlordNoticeLabel = isFixed ? rule.landlordFixedLabel : rule.landlordPeriodicLabel;
+  const noGroundsAllowed = isFixed ? rule.noGroundsFixed : rule.noGroundsPeriodic;
+
+  const tenantVacateDate = addDays(config.refDate, tenantNoticeDays);
+  const landlordVacateDate = addDays(config.refDate, landlordNoticeDays);
+  const rentNoticeEffectiveDate = addDays(config.refDate, rule.rentNoticeDays);
+  const nextFrequencyDate = addMonths(config.refDate, rule.rentFreqMonths);
+
+  return {
+    config,
+    rule,
+    baseBond,
+    petBond,
+    totalMaxBond,
+    isUncapped: baseBond === null,
+    bondTier,
+    bondFormulaKey,
+    tenantNoticeDays,
+    tenantNoticeLabel,
+    landlordNoticeDays,
+    landlordNoticeLabel,
+    noGroundsAllowed,
+    tenantVacateDate,
+    landlordVacateDate,
+    rentNoticeEffectiveDate,
+    nextFrequencyDate
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    STATE_ORDER,
+    STATES,
+    todayIsoDate,
+    parseIsoDate,
+    addDays,
+    addMonths,
+    formatAusDate,
+    normalizeConfig,
+    computeBondAndNotice
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'au-bond-notice.language';
+const stateKey = 'au-bond-notice.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+function defaultState() {
+  return {
+    schemaVersion: 1,
+    stateCode: 'NSW',
+    weeklyRent: 650,
+    leaseType: 'periodic',
+    hasPet: false,
+    refDate: todayIsoDate()
+  };
+}
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem('archive:au-bond-notice:v001:' + stateKey);
+    if (!raw) return normalizeConfig(defaultState());
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(defaultState());
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(defaultState());
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem('archive:au-bond-notice:v001:' + stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem('archive:au-bond-notice:v001:' + storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatAud(amount) {
+  return '$' + Math.round(amount).toLocaleString('en-AU');
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'au-bond-notice', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:au-bond-notice:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:au-bond-notice:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function renderNoticeSvg(result, t) {
+  const svg = el('noticeSvg');
+  if (!svg) return;
+  const W = 640;
+  const H = 164;
+  const pad = { top: 20, right: 64, bottom: 26, left: 136 };
+  const plotW = W - pad.left - pad.right;
+  const maxDays = 100;
+
+  const xOf = d => pad.left + (Math.min(maxDays, Math.max(0, d)) / maxDays) * plotW;
+  const nodes = [];
+
+  // Vertical day ticks: 0, 14, 30, 60, 90
+  for (const d of [0, 14, 30, 60, 90]) {
+    const x = xOf(d);
+    nodes.push(svgEl('line', {
+      x1: x, y1: pad.top - 4, x2: x, y2: H - pad.bottom,
+      stroke: '#e2e0d5', 'stroke-width': 1, 'stroke-dasharray': d === 0 ? 'none' : '3 3'
+    }));
+    nodes.push(svgEl('text', {
+      x, y: H - 8, 'text-anchor': 'middle', fill: '#5b665e', 'font-size': 11
+    }, t.daysShort.replace('{d}', String(d))));
+  }
+
+  const rows = [
+    { label: t.barTenant, days: result.tenantNoticeDays, color: '#2f5746', y: 36 },
+    { label: t.barRent, days: result.rule.rentNoticeDays, color: '#b87b24', y: 76 },
+    { label: t.barLandlord, days: result.landlordNoticeDays, color: '#4a5d52', y: 116 }
+  ];
+
+  for (const row of rows) {
+    nodes.push(svgEl('text', {
+      x: pad.left - 12, y: row.y + 5,
+      'text-anchor': 'end', fill: '#252f28', 'font-size': 12.5, 'font-weight': 600
+    }, row.label));
+    nodes.push(svgEl('rect', {
+      x: pad.left, y: row.y - 10, width: plotW, height: 20, rx: 6,
+      fill: '#ebe8dd'
+    }));
+    const w = Math.max(10, xOf(row.days) - pad.left);
+    nodes.push(svgEl('rect', {
+      x: pad.left, y: row.y - 10, width: w, height: 20, rx: 6,
+      fill: row.color
+    }));
+    nodes.push(svgEl('text', {
+      x: pad.left + w + 8, y: row.y + 4.5,
+      'text-anchor': 'start', fill: '#252f28', 'font-size': 12, 'font-weight': 700
+    }, row.days + 'd'));
+  }
+
+  svg.replaceChildren(...nodes);
+}
+
+function render() {
+  const t = messages[currentLang()];
+  const result = computeBondAndNotice(state);
+  state = result.config;
+  const { rule } = result;
+
+  // Hero bond value & tier pill
+  const tierMap = {
+    standard: t.tierStandard,
+    month: t.tierMonth,
+    'high-rent-6w': t.tierHighRent6w,
+    uncapped: t.tierUncapped
+  };
+  const pill = el('bondTierPill');
+  pill.dataset.tier = result.bondTier;
+  pill.textContent = tierMap[result.bondTier];
+
+  el('bondValue').textContent = result.isUncapped ? t.bondUncapped : formatAud(result.totalMaxBond);
+
+  const formulaTemplate = t[result.bondFormulaKey];
+  el('bondFormula').textContent = formulaTemplate
+    .replace('${rent}', state.weeklyRent.toLocaleString('en-AU'))
+    .replace('${thresh}', rule.highRentThreshold ? rule.highRentThreshold.toLocaleString('en-AU') : '')
+    .replace('{board}', rule.bondBoard);
+
+  if (result.petBond > 0) {
+    el('petBondNote').textContent = t.petBondIncluded.replace('${pet}', result.petBond.toLocaleString('en-AU'));
+  } else if (state.hasPet && rule.petBondMax === 0) {
+    el('petBondNote').textContent = t.petBondProhibited.replace('{state}', rule.code);
+  } else {
+    el('petBondNote').textContent = rule.petBondNote;
+  }
+
+  const freqLabel = rule.rentFreqMonths === 6 ? t.rentFreq6 : t.rentFreq12;
+  el('rentRuleSummary').textContent = `${freqLabel} · ${rule.rentNoticeLabel}`;
+
+  // Active button states
+  for (const btn of document.querySelectorAll('[data-state]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.state === state.stateCode));
+  }
+  for (const btn of document.querySelectorAll('[data-lease]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.lease === state.leaseType));
+  }
+  for (const btn of document.querySelectorAll('[data-pet]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.pet === 'yes') === state.hasPet));
+  }
+
+  // Inputs sync
+  const rentInput = el('weeklyRent');
+  if (document.activeElement !== rentInput) rentInput.value = String(state.weeklyRent);
+  el('rentRange').value = String(Math.min(2000, Math.max(200, state.weeklyRent)));
+  const dateInput = el('refDate');
+  if (document.activeElement !== dateInput) dateInput.value = state.refDate;
+
+  // Chart & breakdown
+  el('chartTitle').textContent = t.chartTitle.replace('{state}', rule.code);
+  renderNoticeSvg(result, t);
+
+  el('bdTenantNotice').textContent = result.tenantNoticeLabel;
+  el('bdTenantDate').textContent = t.earliestDate.replace('{date}', formatAusDate(result.tenantVacateDate));
+
+  el('bdLandlordNotice').textContent = result.landlordNoticeLabel;
+  el('bdLandlordDate').textContent = t.earliestDate.replace('{date}', formatAusDate(result.landlordVacateDate));
+  const groundsEl = el('bdGroundsNote');
+  groundsEl.textContent = result.noGroundsAllowed ? t.noGroundsAllowed : t.noGroundsBanned;
+  groundsEl.classList.toggle('is-safe', !result.noGroundsAllowed);
+
+  el('bdRentNotice').textContent = rule.rentNoticeLabel;
+  el('bdRentDate').textContent = t.earliestDate.replace('{date}', formatAusDate(result.rentNoticeEffectiveDate));
+  const extraEl = el('bdRentExtra');
+  if (rule.rentCpiCap) {
+    extraEl.textContent = t.rentCpiTag;
+    extraEl.classList.add('is-safe');
+  } else if (rule.rentFormRequired) {
+    extraEl.textContent = t.rentFormTag;
+    extraEl.classList.remove('is-safe');
+  } else {
+    extraEl.textContent = '';
+  }
+
+  el('bdRentFreq').textContent = freqLabel;
+  el('bdFreqDate').textContent = t.earliestDate.replace('{date}', formatAusDate(result.nextFrequencyDate));
+}
+
+// Event wiring
+for (const btn of document.querySelectorAll('[data-state]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, stateCode: btn.dataset.state });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-lease]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, leaseType: btn.dataset.lease });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-pet]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, hasPet: btn.dataset.pet === 'yes' });
+    saveState();
+    render();
+  };
+}
+
+function updateRent(next) {
+  state = normalizeConfig({ ...state, weeklyRent: next });
+  saveState();
+  render();
+}
+
+el('rentDown').onclick = () => updateRent(state.weeklyRent - 50);
+el('rentUp').onclick = () => updateRent(state.weeklyRent + 50);
+el('weeklyRent').oninput = () => {
+  const v = Number(el('weeklyRent').value);
+  if (Number.isFinite(v) && v >= 100) updateRent(v);
+};
+el('weeklyRent').onblur = () => { el('weeklyRent').value = String(state.weeklyRent); };
+el('rentRange').oninput = () => updateRent(Number(el('rentRange').value));
+
+el('refDate').onchange = () => {
+  state = normalizeConfig({ ...state, refDate: el('refDate').value });
+  saveState();
+  render();
+};
+el('todayBtn').onclick = () => {
+  state = normalizeConfig({ ...state, refDate: todayIsoDate() });
+  saveState();
+  render();
+};
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = computeBondAndNotice(state);
+  const bondStr = res.isUncapped ? t.bondUncapped : formatAud(res.totalMaxBond);
+  const leaseStr = state.leaseType === 'fixed' ? t.leaseFixed : t.leasePeriodic;
+  const text = t.summaryTemplate
+    .replace('{state}', res.rule.code)
+    .replace('{lease}', leaseStr)
+    .replace('{rent}', state.weeklyRent.toLocaleString('en-AU'))
+    .replace('{bond}', bondStr)
+    .replace('{tenantNotice}', res.tenantNoticeLabel)
+    .replace('{tenantDate}', formatAusDate(res.tenantVacateDate))
+    .replace('{landlordNotice}', res.landlordNoticeLabel)
+    .replace('{landlordDate}', formatAusDate(res.landlordVacateDate))
+    .replace('{rentNotice}', res.rule.rentNoticeLabel)
+    .replaceAll('{freq}', String(res.rule.rentFreqMonths))
+    .replace('{rentDate}', formatAusDate(res.rentNoticeEffectiveDate))
+    .replace('{freqDate}', formatAusDate(res.nextFrequencyDate));
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+    } else {
+      showToast(t.copyFallback);
+    }
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(defaultState());
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+// Global keyboard shortcut '?' to open Help when not typing in an input
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+// Global error boundary fallback
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'au-bond-notice-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>

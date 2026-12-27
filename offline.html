@@ -33,6 +33,7 @@
 }
 
 * { box-sizing: border-box }
+[hidden] { display: none !important; }
 
 /* Keep the backdrop full-bleed and the header below the upper blur. */
 :root { --top-gap: 40px }
@@ -533,6 +534,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
   opacity: 0;
   transition: opacity .18s ease;
 }
+#toast:not(:popover-open):not(.show) { display: none }
 #toast:popover-open, #toast.show { opacity: 1 }
 #toast.has-action { pointer-events: auto }
 #undoBtn[hidden] { display: none }
@@ -752,7 +754,7 @@ SOFTWARE.</pre></details>
     <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
   </div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -777,11 +779,11 @@ const messages = {
     "tierMonth": "1-month cap",
     "tierHighRent6w": "6-week high-rent cap",
     "tierUncapped": "Uncapped (high rent)",
-    "formulaWeeks": "${rent}/wk × 4 weeks ({board})",
-    "formulaMonth": "${rent}/wk × 52 ÷ 12 ({board})",
-    "formulaSixWeeks": "${rent}/wk × 6 weeks (>${thresh}/wk · {board})",
-    "formulaUncapped": "Rent > ${thresh}/wk: no statutory cap (negotiable · {board})",
-    "petBondIncluded": "+ ${pet} pet bond included",
+    "formulaWeeks": "{rent}/wk × 4 weeks ({board})",
+    "formulaMonth": "{rent}/wk × 52 ÷ 12 ({board})",
+    "formulaSixWeeks": "{rent}/wk × 6 weeks (>{thresh}/wk · {board})",
+    "formulaUncapped": "Rent > {thresh}/wk: no statutory cap (negotiable · {board})",
+    "petBondIncluded": "+ {pet} pet bond included",
     "petBondProhibited": "Pet bond: $0 (prohibited in {state})",
     "rentCapLabel": "Rent increase limit",
     "rentFreq12": "Once every 12 months",
@@ -849,7 +851,7 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "AU Rental Bond & Notice ({state} · {lease})\nWeekly rent: ${rent}/wk · Max bond: {bond}\nTenant vacate: {tenantNotice} (earliest {tenantDate})\nLandlord vacate: {landlordNotice} (earliest {landlordDate})\nRent increase: {rentNotice}, max 1/{freq}m (effective {rentDate}; next {freq}m cycle {freqDate})"
+    "summaryTemplate": "AU Rental Bond & Notice ({state} · {lease})\nWeekly rent: {rent}/wk · Max bond: {bond}\nTenant vacate: {tenantNotice} (earliest {tenantDate})\nLandlord vacate: {landlordNotice} (earliest {landlordDate})\nRent increase: {rentNotice}, max 1/{freq}m (effective {rentDate}; next {freq}m cycle {freqDate})"
   }
 };
 
@@ -1505,12 +1507,12 @@ function render() {
 
   const formulaTemplate = t[result.bondFormulaKey];
   el('bondFormula').textContent = formulaTemplate
-    .replace('${rent}', state.weeklyRent.toLocaleString('en-AU'))
-    .replace('${thresh}', rule.highRentThreshold ? rule.highRentThreshold.toLocaleString('en-AU') : '')
+    .replace('{rent}', '$' + state.weeklyRent.toLocaleString('en-AU'))
+    .replace('{thresh}', rule.highRentThreshold ? '$' + rule.highRentThreshold.toLocaleString('en-AU') : '')
     .replace('{board}', rule.bondBoard);
 
   if (result.petBond > 0) {
-    el('petBondNote').textContent = t.petBondIncluded.replace('${pet}', result.petBond.toLocaleString('en-AU'));
+    el('petBondNote').textContent = t.petBondIncluded.replace('{pet}', '$' + result.petBond.toLocaleString('en-AU'));
   } else if (state.hasPet && rule.petBondMax === 0) {
     el('petBondNote').textContent = t.petBondProhibited.replace('{state}', rule.code);
   } else {
@@ -1627,7 +1629,7 @@ el('copySummary').onclick = async () => {
   const text = t.summaryTemplate
     .replace('{state}', res.rule.code)
     .replace('{lease}', leaseStr)
-    .replace('{rent}', state.weeklyRent.toLocaleString('en-AU'))
+    .replace('{rent}', '$' + state.weeklyRent.toLocaleString('en-AU'))
     .replace('{bond}', bondStr)
     .replace('{tenantNotice}', res.tenantNoticeLabel)
     .replace('{tenantDate}', formatAusDate(res.tenantVacateDate))

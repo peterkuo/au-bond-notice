@@ -249,12 +249,12 @@ function render() {
 
   const formulaTemplate = t[result.bondFormulaKey];
   el('bondFormula').textContent = formulaTemplate
-    .replace('${rent}', state.weeklyRent.toLocaleString('en-AU'))
-    .replace('${thresh}', rule.highRentThreshold ? rule.highRentThreshold.toLocaleString('en-AU') : '')
+    .replace('{rent}', '$' + state.weeklyRent.toLocaleString('en-AU'))
+    .replace('{thresh}', rule.highRentThreshold ? '$' + rule.highRentThreshold.toLocaleString('en-AU') : '')
     .replace('{board}', rule.bondBoard);
 
   if (result.petBond > 0) {
-    el('petBondNote').textContent = t.petBondIncluded.replace('${pet}', result.petBond.toLocaleString('en-AU'));
+    el('petBondNote').textContent = t.petBondIncluded.replace('{pet}', '$' + result.petBond.toLocaleString('en-AU'));
   } else if (state.hasPet && rule.petBondMax === 0) {
     el('petBondNote').textContent = t.petBondProhibited.replace('{state}', rule.code);
   } else {
@@ -371,7 +371,7 @@ el('copySummary').onclick = async () => {
   const text = t.summaryTemplate
     .replace('{state}', res.rule.code)
     .replace('{lease}', leaseStr)
-    .replace('{rent}', state.weeklyRent.toLocaleString('en-AU'))
+    .replace('{rent}', '$' + state.weeklyRent.toLocaleString('en-AU'))
     .replace('{bond}', bondStr)
     .replace('{tenantNotice}', res.tenantNoticeLabel)
     .replace('{tenantDate}', formatAusDate(res.tenantVacateDate))
