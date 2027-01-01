@@ -1,0 +1,1102 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "au-bond-notice",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "1,200.00",
+        null
+      ],
+      "min": "1",
+      "max": "10000000",
+      "extra": [
+        [
+          "600",
+          60000
+        ],
+        [
+          "600.00",
+          60000
+        ],
+        [
+          "900.01",
+          90001
+        ],
+        [
+          "1234.56",
+          123456
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "600.123",
+          null
+        ]
+      ],
+      "basis": "AU-WEEKLY-RENT: Strict positive AUD weekly rent parser (0.01..100000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "weeklyRentField": {
+        "field": "weeklyRentAud",
+        "outputId": "totalMaxBondAud",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "600.00",
+          240000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0.00",
+            null
+          ],
+          [
+            "-10.00",
+            null
+          ],
+          [
+            "100000.01",
+            null
+          ],
+          [
+            "1,000.00",
+            null
+          ],
+          [
+            "600.123",
+            null
+          ]
+        ],
+        "basis": "Weekly residential rent in AUD (0.01..100000.00, ungrouped, <=2dp)"
+      },
+      "stateField": {
+        "field": "state",
+        "outputId": "bondTierCode",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "VIC",
+          2
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "NZ",
+            null
+          ],
+          [
+            "AU",
+            null
+          ]
+        ],
+        "basis": "Australian state/territory enum (NSW/VIC/QLD/WA/SA/TAS/ACT/NT)"
+      },
+      "leaseTypeField": {
+        "field": "leaseType",
+        "outputId": "landlordNoticeDays",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "fixed",
+          30
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "short",
+            null
+          ],
+          [
+            "monthly",
+            null
+          ]
+        ],
+        "basis": "Lease type enum (periodic / fixed)"
+      },
+      "hasPetField": {
+        "field": "hasPet",
+        "outputId": "petBondAud",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "yes",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "true",
+            null
+          ],
+          [
+            "1",
+            null
+          ]
+        ],
+        "basis": "Pets on lease enum (no / yes)"
+      }
+    },
+    "boundaries": {
+      "weeklyRentMinBoundary": {
+        "field": "weeklyRentAud",
+        "outputId": "totalMaxBondAud",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "0.00",
+          null
+        ],
+        "at": [
+          "0.01",
+          4
+        ],
+        "after": [
+          "0.02",
+          8
+        ],
+        "basis": "Minimum positive weekly rent boundary (NSW 4-week cap): 0.00 rejected, 0.01 -> 4 cents (A$0.04), 0.02 -> 8 cents (A$0.08)"
+      },
+      "weeklyRentMaxBoundary": {
+        "field": "weeklyRentAud",
+        "outputId": "totalMaxBondAud",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "99999.99",
+          39999996
+        ],
+        "at": [
+          "100000.00",
+          40000000
+        ],
+        "after": [
+          "100000.01",
+          null
+        ],
+        "basis": "Maximum weekly rent boundary (NSW 4-week cap): 99999.99 -> A$399,999.96, 100000.00 -> A$400,000.00, 100000.01 rejected"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "NSW",
+        "weeklyRentAud": "600.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 240000,
+        "petBondAud": 0,
+        "totalMaxBondAud": 240000,
+        "isUncapped": false,
+        "isHighRentTier": false,
+        "bondTierCode": 1,
+        "tenantNoticeDays": 21,
+        "landlordNoticeDays": 90,
+        "rentNoticeDays": 60,
+        "rentFreqMonths": 12,
+        "noGroundsAllowed": false
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: NSW A$600/wk periodic -> 4 weeks = A$2,400.00, 90d landlord notice — NSW 600*4=2,400.00; periodic tenant 21d, landlord 90d, rent 60d/12m"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "QLD",
+        "weeklyRentAud": "950.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 380000,
+        "petBondAud": 0,
+        "totalMaxBondAud": 380000,
+        "isUncapped": false,
+        "isHighRentTier": false,
+        "bondTierCode": 1,
+        "tenantNoticeDays": 14,
+        "landlordNoticeDays": 60,
+        "rentNoticeDays": 60,
+        "rentFreqMonths": 12,
+        "noGroundsAllowed": false
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: QLD A$950/wk periodic -> 4 weeks all general tenancies = A$3,800.00 — QLD 950*4=3,800.00 (legacy $700 cap removed); tenant 14d, landlord 60d"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "VIC",
+        "weeklyRentAud": "600.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 260000,
+        "petBondAud": 0,
+        "totalMaxBondAud": 260000,
+        "isUncapped": false,
+        "isHighRentTier": false,
+        "bondTierCode": 2,
+        "tenantNoticeDays": 28,
+        "landlordNoticeDays": 90,
+        "rentNoticeDays": 90,
+        "rentFreqMonths": 12,
+        "noGroundsAllowed": false
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: VIC A$600/wk periodic <= A$900 -> 1 month = A$2,600.00 — VIC 600*52/12=2,600.00; periodic tenant 28d, landlord 90d, rent 90d"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "NSW",
+        "weeklyRentAud": "1000.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 400000,
+        "petBondAud": 0,
+        "totalMaxBondAud": 400000,
+        "isUncapped": false,
+        "bondTierCode": 1,
+        "landlordNoticeDays": 90
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: NSW A$1,000/wk periodic -> 4 weeks = A$4,000.00 — NSW 1000*4=4,000.00; no high-rent threshold"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "VIC",
+        "weeklyRentAud": "1000.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 0,
+        "petBondAud": 0,
+        "totalMaxBondAud": 0,
+        "isUncapped": true,
+        "isHighRentTier": true,
+        "bondTierCode": 4,
+        "landlordNoticeDays": 90
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: VIC A$1,000/wk > A$900 -> uncapped — VIC > A$900/wk has no statutory bond cap"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "NSW",
+        "weeklyRentAud": "600.00",
+        "leaseType": "fixed",
+        "hasPet": "no"
+      },
+      "expected": {
+        "totalMaxBondAud": 240000,
+        "tenantNoticeDays": 14,
+        "landlordNoticeDays": 30,
+        "rentNoticeDays": 60
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "T2 Fix: NSW fixed-term landlord notice = 30 days (not 90d) — NSW end of fixed term: tenant 14d, landlord 30d"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "VIC",
+        "weeklyRentAud": "600.00",
+        "leaseType": "fixed",
+        "hasPet": "no"
+      },
+      "expected": {
+        "totalMaxBondAud": 260000,
+        "tenantNoticeDays": 28,
+        "landlordNoticeDays": 60,
+        "rentNoticeDays": 90
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "T2 Fix: VIC fixed-term landlord notice = 60 days (not 90d) — VIC end of first fixed term: tenant 28d, landlord 60d"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "VIC",
+        "weeklyRentAud": "650.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 281667,
+        "totalMaxBondAud": 281667,
+        "isUncapped": false,
+        "bondTierCode": 2
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "T2 Fix: VIC A$650/wk exact cents HALF_UP = A$2,816.67 (not whole dollar $2,817) — 65000*52/12=3380000/12=281666.666... -> HALF_UP 281667 cents (A$2,816.67)"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "VIC",
+        "weeklyRentAud": "550.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 238333,
+        "totalMaxBondAud": 238333,
+        "bondTierCode": 2
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "VIC A$550/wk exact cents HALF_UP rounds down = A$2,383.33 — 55000*52/12=2860000/12=238333.333... -> HALF_UP 238333 cents (A$2,383.33)"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "VIC",
+        "weeklyRentAud": "500.00",
+        "leaseType": "fixed",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 216667,
+        "totalMaxBondAud": 216667,
+        "landlordNoticeDays": 60
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "VIC A$500/wk fixed exact cents HALF_UP = A$2,166.67 — 50000*52/12=2600000/12=216666.666... -> 216667 cents; fixed landlord 60d"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "VIC",
+        "weeklyRentAud": "900.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 390000,
+        "totalMaxBondAud": 390000,
+        "isUncapped": false,
+        "isHighRentTier": false,
+        "bondTierCode": 2
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "VIC exact boundary A$900.00 <= 900 -> capped 1 month = A$3,900.00 — 90000*52/12=390000 cents exact; <= 900 remains capped"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "VIC",
+        "weeklyRentAud": "900.01",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 0,
+        "totalMaxBondAud": 0,
+        "isUncapped": true,
+        "isHighRentTier": true,
+        "bondTierCode": 4
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "VIC boundary A$900.01 > 900 -> uncapped — 900.01 > 900.00 triggers VIC uncapped tier"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "VIC",
+        "weeklyRentAud": "899.99",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 389996,
+        "totalMaxBondAud": 389996,
+        "isUncapped": false,
+        "bondTierCode": 2
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "VIC boundary A$899.99 <= 900 -> capped exact cents A$3,899.96 — 89999*52/12=4679948/12=389995.666... -> HALF_UP 389996 cents"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "VIC",
+        "weeklyRentAud": "499.99",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 216662,
+        "totalMaxBondAud": 216662,
+        "isUncapped": false
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "VIC A$499.99 exact cents HALF_UP = A$2,166.62 — 49999*52/12=2599948/12=216662.333... -> HALF_UP 216662 cents"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "QLD",
+        "weeklyRentAud": "650.00",
+        "leaseType": "fixed",
+        "hasPet": "no"
+      },
+      "expected": {
+        "totalMaxBondAud": 260000,
+        "tenantNoticeDays": 14,
+        "landlordNoticeDays": 60,
+        "rentNoticeDays": 60
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "QLD A$650/wk fixed -> 4 weeks = A$2,600.00, 60d landlord — QLD 650*4=2,600.00; fixed tenant 14d, landlord 60d"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "QLD",
+        "weeklyRentAud": "1500.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "totalMaxBondAud": 600000,
+        "isUncapped": false,
+        "isHighRentTier": false,
+        "bondTierCode": 1
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "QLD high rent A$1,500/wk still 4-week cap = A$6,000.00 — QLD 1500*4=6,000.00 (no high-rent exception)"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "NSW",
+        "weeklyRentAud": "700.00",
+        "leaseType": "periodic",
+        "hasPet": "yes"
+      },
+      "expected": {
+        "baseBondAud": 280000,
+        "petBondAud": 0,
+        "totalMaxBondAud": 280000
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "NSW A$700/wk with pet -> pet bond prohibited ($0) — NSW prohibits separate pet bonds"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "QLD",
+        "weeklyRentAud": "700.00",
+        "leaseType": "periodic",
+        "hasPet": "yes"
+      },
+      "expected": {
+        "baseBondAud": 280000,
+        "petBondAud": 0,
+        "totalMaxBondAud": 280000
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "QLD A$700/wk with pet -> pet bond prohibited ($0) — QLD prohibits separate pet bonds"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "VIC",
+        "weeklyRentAud": "720.00",
+        "leaseType": "periodic",
+        "hasPet": "yes"
+      },
+      "expected": {
+        "baseBondAud": 312000,
+        "petBondAud": 0,
+        "totalMaxBondAud": 312000
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "VIC A$720/wk with pet -> 1 month A$3,120.00, pet bond $0 — 72000*52/12=312000 cents; VIC prohibits separate pet bonds"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "WA",
+        "weeklyRentAud": "650.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 260000,
+        "petBondAud": 0,
+        "totalMaxBondAud": 260000,
+        "tenantNoticeDays": 21,
+        "landlordNoticeDays": 60,
+        "rentNoticeDays": 60,
+        "noGroundsAllowed": true
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "WA A$650/wk periodic no pet -> 4 weeks = A$2,600.00, no-grounds allowed — WA 650*4=2,600.00; periodic tenant 21d, landlord 60d"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "WA",
+        "weeklyRentAud": "650.00",
+        "leaseType": "fixed",
+        "hasPet": "yes"
+      },
+      "expected": {
+        "baseBondAud": 260000,
+        "petBondAud": 35000,
+        "totalMaxBondAud": 295000,
+        "tenantNoticeDays": 30,
+        "landlordNoticeDays": 30,
+        "noGroundsAllowed": true
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "WA A$650/wk fixed WITH pet -> A$2,600 + A$350 pet = A$2,950.00 — WA allows up to A$350 pet bond; fixed tenant 30d, landlord 30d"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "WA",
+        "weeklyRentAud": "1200.00",
+        "leaseType": "periodic",
+        "hasPet": "yes"
+      },
+      "expected": {
+        "baseBondAud": 480000,
+        "petBondAud": 35000,
+        "totalMaxBondAud": 515000,
+        "isUncapped": false,
+        "isHighRentTier": false,
+        "bondTierCode": 1
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "WA exact boundary A$1,200.00 with pet -> 4 weeks A$4,800 + A$350 = A$5,150.00 — WA <= A$1,200 remains capped at 4 weeks + A$350 pet bond"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "WA",
+        "weeklyRentAud": "1200.01",
+        "leaseType": "periodic",
+        "hasPet": "yes"
+      },
+      "expected": {
+        "baseBondAud": 0,
+        "petBondAud": 0,
+        "totalMaxBondAud": 0,
+        "isUncapped": true,
+        "isHighRentTier": true,
+        "bondTierCode": 4
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "WA boundary A$1,200.01 > 1200 -> uncapped — WA > A$1,200/wk has no statutory bond cap"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "SA",
+        "weeklyRentAud": "600.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 240000,
+        "petBondAud": 0,
+        "totalMaxBondAud": 240000,
+        "isHighRentTier": false,
+        "bondTierCode": 1,
+        "tenantNoticeDays": 28,
+        "landlordNoticeDays": 60,
+        "noGroundsAllowed": false
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "SA A$600/wk periodic <= 800 -> 4 weeks = A$2,400.00 — SA <= A$800/wk capped at 4 weeks; tenant 28d, landlord 60d"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "SA",
+        "weeklyRentAud": "800.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 320000,
+        "totalMaxBondAud": 320000,
+        "isHighRentTier": false,
+        "bondTierCode": 1
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "SA exact boundary A$800.00 <= 800 -> 4 weeks = A$3,200.00 — SA exact A$800.00 stays in 4-week tier"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "SA",
+        "weeklyRentAud": "800.01",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 480006,
+        "totalMaxBondAud": 480006,
+        "isHighRentTier": true,
+        "isUncapped": false,
+        "bondTierCode": 3
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "SA boundary A$800.01 > 800 -> 6 weeks = A$4,800.06 — SA > A$800/wk triggers 6-week cap: 80001*6=480006 cents"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "SA",
+        "weeklyRentAud": "1000.00",
+        "leaseType": "fixed",
+        "hasPet": "yes"
+      },
+      "expected": {
+        "baseBondAud": 600000,
+        "petBondAud": 0,
+        "totalMaxBondAud": 600000,
+        "bondTierCode": 3,
+        "tenantNoticeDays": 28,
+        "landlordNoticeDays": 60
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "SA high rent A$1,000/wk fixed with pet -> 6 weeks = A$6,000.00, pet $0 — SA 1000*6=6,000.00; separate pet bond prohibited"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "TAS",
+        "weeklyRentAud": "500.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "totalMaxBondAud": 200000,
+        "bondTierCode": 1,
+        "tenantNoticeDays": 14,
+        "landlordNoticeDays": 42,
+        "rentNoticeDays": 60,
+        "rentFreqMonths": 12,
+        "noGroundsAllowed": false
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "TAS A$500/wk periodic -> 4 weeks = A$2,000.00, 42d landlord — TAS 500*4=2,000.00; tenant 14d, landlord 42d"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "TAS",
+        "weeklyRentAud": "850.50",
+        "leaseType": "fixed",
+        "hasPet": "yes"
+      },
+      "expected": {
+        "baseBondAud": 340200,
+        "petBondAud": 0,
+        "totalMaxBondAud": 340200,
+        "tenantNoticeDays": 14,
+        "landlordNoticeDays": 42
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "TAS A$850.50/wk fixed with pet -> 4 weeks = A$3,402.00 — TAS 850.50*4=3,402.00; no pet bond"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "ACT",
+        "weeklyRentAud": "700.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "totalMaxBondAud": 280000,
+        "bondTierCode": 1,
+        "tenantNoticeDays": 21,
+        "landlordNoticeDays": 56,
+        "rentNoticeDays": 56,
+        "rentFreqMonths": 12,
+        "noGroundsAllowed": false
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "ACT A$700/wk periodic -> 4 weeks = A$2,800.00, 56d notice — ACT 700*4=2,800.00; tenant 21d (3w), landlord 56d (8w), rent 56d"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "ACT",
+        "weeklyRentAud": "1250.25",
+        "leaseType": "fixed",
+        "hasPet": "yes"
+      },
+      "expected": {
+        "baseBondAud": 500100,
+        "petBondAud": 0,
+        "totalMaxBondAud": 500100,
+        "tenantNoticeDays": 21,
+        "landlordNoticeDays": 56,
+        "rentNoticeDays": 56
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "ACT A$1,250.25/wk fixed with pet -> 4 weeks = A$5,001.00 — ACT 1250.25*4=5,001.00"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "NT",
+        "weeklyRentAud": "600.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "totalMaxBondAud": 240000,
+        "bondTierCode": 1,
+        "tenantNoticeDays": 14,
+        "landlordNoticeDays": 60,
+        "rentNoticeDays": 30,
+        "rentFreqMonths": 6,
+        "noGroundsAllowed": true
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "NT A$600/wk periodic -> 4 weeks = A$2,400.00, 6m rent freq & 30d rent notice — NT 600*4=2,400.00; rent notice 30d once per 6 months; no-grounds allowed"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "NT",
+        "weeklyRentAud": "950.00",
+        "leaseType": "fixed",
+        "hasPet": "yes"
+      },
+      "expected": {
+        "baseBondAud": 380000,
+        "petBondAud": 0,
+        "totalMaxBondAud": 380000,
+        "tenantNoticeDays": 14,
+        "landlordNoticeDays": 60,
+        "rentNoticeDays": 30,
+        "rentFreqMonths": 6
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "NT A$950/wk fixed with pet -> 4 weeks = A$3,800.00 — NT 950*4=3,800.00"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "au-bond-notice-2026",
+      "input": {
+        "state": "NSW",
+        "weeklyRentAud": "1.00",
+        "leaseType": "periodic",
+        "hasPet": "no"
+      },
+      "expected": {
+        "baseBondAud": 400,
+        "petBondAud": 0,
+        "totalMaxBondAud": 400,
+        "bondTierCode": 1
+      },
+      "sourceRefs": [
+        "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds"
+      ],
+      "derivation": [
+        "Minimal positive rent A$1.00/wk in NSW -> 4 weeks = A$4.00 — 1.00*4=4.00 (400 cents)"
+      ]
+    }
+  ]
+}

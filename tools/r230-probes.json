@@ -1,0 +1,193 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": null,
+    "grouped": [
+      "1,200.00",
+      null
+    ],
+    "min": "1",
+    "max": "10000000",
+    "extra": [
+      [
+        "600",
+        60000
+      ],
+      [
+        "600.00",
+        60000
+      ],
+      [
+        "900.01",
+        90001
+      ],
+      [
+        "1234.56",
+        123456
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "600.123",
+        null
+      ]
+    ],
+    "basis": "AU-WEEKLY-RENT: Strict positive AUD weekly rent parser (0.01..100000.00, 2 decimal places / cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "weeklyRentField": {
+      "field": "weeklyRentAud",
+      "outputId": "totalMaxBondAud",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "600.00",
+        240000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-10.00",
+          null
+        ],
+        [
+          "100000.01",
+          null
+        ],
+        [
+          "1,000.00",
+          null
+        ],
+        [
+          "600.123",
+          null
+        ]
+      ],
+      "basis": "Weekly residential rent in AUD (0.01..100000.00, ungrouped, <=2dp)"
+    },
+    "stateField": {
+      "field": "state",
+      "outputId": "bondTierCode",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "VIC",
+        2
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "NZ",
+          null
+        ],
+        [
+          "AU",
+          null
+        ]
+      ],
+      "basis": "Australian state/territory enum (NSW/VIC/QLD/WA/SA/TAS/ACT/NT)"
+    },
+    "leaseTypeField": {
+      "field": "leaseType",
+      "outputId": "landlordNoticeDays",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "fixed",
+        30
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "short",
+          null
+        ],
+        [
+          "monthly",
+          null
+        ]
+      ],
+      "basis": "Lease type enum (periodic / fixed)"
+    },
+    "hasPetField": {
+      "field": "hasPet",
+      "outputId": "petBondAud",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "yes",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "true",
+          null
+        ],
+        [
+          "1",
+          null
+        ]
+      ],
+      "basis": "Pets on lease enum (no / yes)"
+    }
+  },
+  "boundaries": {
+    "weeklyRentMinBoundary": {
+      "field": "weeklyRentAud",
+      "outputId": "totalMaxBondAud",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "0.00",
+        null
+      ],
+      "at": [
+        "0.01",
+        4
+      ],
+      "after": [
+        "0.02",
+        8
+      ],
+      "basis": "Minimum positive weekly rent boundary (NSW 4-week cap): 0.00 rejected, 0.01 -> 4 cents (A$0.04), 0.02 -> 8 cents (A$0.08)"
+    },
+    "weeklyRentMaxBoundary": {
+      "field": "weeklyRentAud",
+      "outputId": "totalMaxBondAud",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "99999.99",
+        39999996
+      ],
+      "at": [
+        "100000.00",
+        40000000
+      ],
+      "after": [
+        "100000.01",
+        null
+      ],
+      "basis": "Maximum weekly rent boundary (NSW 4-week cap): 99999.99 -> A$399,999.96, 100000.00 -> A$400,000.00, 100000.01 rejected"
+    }
+  }
+}

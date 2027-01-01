@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "au-bond-notice",
+  "defaultLang": "en",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "d9ab4213f5a56ac60a5363466a4c4324faa3b5ffcea9cb0c617d1c266c653594",
+    "site.js": "775b81bb5bb061cfcc2c41090e2b214680b55760a58da607182a22576e71d1f6",
+    "download.js": "dd1f7d609d34522a9c5000bb4b221a17d4b299493b96923fcb5093299aa0b9a0",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}

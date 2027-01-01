@@ -1,0 +1,64 @@
+{
+  "slug": "au-bond-notice",
+  "region": "AU",
+  "modelFamily": "M12",
+  "defaultLang": "en",
+  "themeColor": "#15803d",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "AU Rental Bond & Notice",
+  "displayNameZh": "澳洲租屋押金與退租期",
+  "shortName": "AU Rental Bond",
+  "descriptionEn": "Calculate 2026 Australian residential rental bond caps (NSW/QLD 4 weeks, VIC 1 month <= A$900/wk exact cents, SA 6-week > A$800/wk, WA +A$350 pet bond) and statutory tenant/landlord/rent notice periods across all 8 states & territories offline.",
+  "langs": ["en", "zh-TW"],
+  "presets": {
+    "nswPeriodic": {
+      "state": "NSW",
+      "weeklyRentAud": "600.00",
+      "leaseType": "periodic",
+      "hasPet": "no"
+    },
+    "vicFixed": {
+      "state": "VIC",
+      "weeklyRentAud": "650.00",
+      "leaseType": "fixed",
+      "hasPet": "no"
+    },
+    "qldRent": {
+      "state": "QLD",
+      "weeklyRentAud": "950.00",
+      "leaseType": "periodic",
+      "hasPet": "no"
+    },
+    "waPet": {
+      "state": "WA",
+      "weeklyRentAud": "650.00",
+      "leaseType": "fixed",
+      "hasPet": "yes"
+    }
+  },
+  "directoryNames": {
+    "en": "AU Rental Bond & Notice",
+    "zh-TW": "澳洲租屋押金與退租期",
+    "zh-CN": "澳洲租房押金与退租期",
+    "ja": "オーストラリア賃貸敷金・解約通知",
+    "ko": "호주 임대 보증금·퇴거 통지",
+    "es": "Fianza y preaviso alquiler (AU)",
+    "pt": "Caução e aviso de aluguel (AU)",
+    "fr": "Caution et préavis loyer (AU)",
+    "de": "Mietkaution & Kündigungsfrist (AU)",
+    "it": "Deposito e preavviso affitto (AU)",
+    "ru": "Залог и уведомление аренды (AU)",
+    "tr": "Kira depozitosu ve ihbar (AU)",
+    "ar": "تأمين الإيجار ومهلة الإخلاء (أستراليا)",
+    "hi": "ऑस्ट्रेलिया किराया बॉन्ड और नोटिस",
+    "bn": "অস্ট্রেলিয়া ভাড়া বন্ড ও নোটিশ",
+    "id": "Deposit & Notis Sewa (Australia)",
+    "vi": "Tiền cọc & báo trước thuê nhà (Úc)",
+    "th": "มัดจำและแจ้งย้ายออก (ออสเตรเลีย)"
+  },
+  "lawScopeZh": "澳洲 2026 各州與領地（NSW／VIC／QLD／WA／SA／TAS／ACT／NT）住宅租屋法定押金上限（VIC ≤A$900 精確分位 52/12 計算、SA >A$800 六週、WA 寵物押金 A$350）與房東／房客退租、漲租通知期之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "澳洲 2026 各州租屋押金上限與退租／漲租法定通知期即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（押金上限、房東通知期、漲租通知期）與完整明細",
+  "phoneReasonZh": "行動裝置快速查詢澳洲各州 2026 租屋押金上限、退租通知與漲租門檻",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 澳洲各州住宅租賃法條文、押金明細與 A4 列印存檔"
+}

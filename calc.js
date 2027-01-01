@@ -1,385 +1,151 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.auBondNoticeCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-// Pure deterministic Australian residential tenancy rules engine (2025-2026 baseline).
-// Covers all 8 jurisdictions: NSW, VIC, QLD, WA, SA, TAS, ACT, NT.
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-const STATE_ORDER = Object.freeze(['NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT']);
+  if (!CK || !DESC) {
+    throw new Error('au-bond-notice: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
 
-const STATES = Object.freeze({
-  NSW: Object.freeze({
-    code: 'NSW',
-    name: 'New South Wales',
-    regulator: 'NSW Fair Trading',
-    bondBoard: 'Rental Bonds Online',
-    formulaType: 'weeks',
-    bondWeeks: 4,
-    highRentThreshold: null,
-    highRentCap: 'none',
-    petBondMax: 0,
-    petBondNote: 'Separate pet bonds prohibited',
-    rentFreqMonths: 12,
-    rentNoticeDays: 60,
-    rentNoticeLabel: '60 days',
-    rentFormRequired: false,
-    rentCpiCap: false,
-    rentRuleNote: 'Max once every 12 months across fixed & periodic leases; 60 days written notice.',
-    tenantPeriodicDays: 21,
-    tenantFixedDays: 14,
-    tenantPeriodicLabel: '21 days',
-    tenantFixedLabel: '14 days (by end date)',
-    landlordPeriodicDays: 90,
-    landlordFixedDays: 90,
-    landlordFixedShortDays: 60,
-    landlordPeriodicLabel: '90 days (prescribed ground)',
-    landlordFixedLabel: '60d (<=6m) / 90d (>6m) + ground',
-    noGroundsPeriodic: false,
-    noGroundsFixed: false
-  }),
-  VIC: Object.freeze({
-    code: 'VIC',
-    name: 'Victoria',
-    regulator: 'Consumer Affairs Victoria',
-    bondBoard: 'RTBA',
-    formulaType: 'month52_12',
-    bondWeeks: 4,
-    highRentThreshold: 900,
-    highRentCap: 'uncapped',
-    petBondMax: 0,
-    petBondNote: 'Separate pet bonds prohibited',
-    rentFreqMonths: 12,
-    rentNoticeDays: 90,
-    rentNoticeLabel: '90 days',
-    rentFormRequired: true,
-    rentCpiCap: false,
-    rentRuleNote: 'Max once every 12 months; 90 days written notice on mandatory CAV form.',
-    tenantPeriodicDays: 28,
-    tenantFixedDays: 28,
-    tenantPeriodicLabel: '28 days',
-    tenantFixedLabel: '28 days (by end date)',
-    landlordPeriodicDays: 90,
-    landlordFixedDays: 90,
-    landlordPeriodicLabel: '90 days (prescribed ground)',
-    landlordFixedLabel: '90 days (prescribed ground)',
-    noGroundsPeriodic: false,
-    noGroundsFixed: false
-  }),
-  QLD: Object.freeze({
-    code: 'QLD',
-    name: 'Queensland',
-    regulator: 'RTA Queensland',
-    bondBoard: 'RTA Web Services',
-    formulaType: 'weeks',
-    bondWeeks: 4,
-    highRentThreshold: null,
-    highRentCap: 'none',
-    petBondMax: 0,
-    petBondNote: 'Separate pet bonds prohibited',
-    rentFreqMonths: 12,
-    rentNoticeDays: 60,
-    rentNoticeLabel: '2 months (60 days)',
-    rentFormRequired: false,
-    rentCpiCap: false,
-    rentRuleNote: 'Max once every 12 months per property (not reset on renewal); 2 months written notice.',
-    tenantPeriodicDays: 14,
-    tenantFixedDays: 14,
-    tenantPeriodicLabel: '14 days',
-    tenantFixedLabel: '14 days (by end date)',
-    landlordPeriodicDays: 60,
-    landlordFixedDays: 60,
-    landlordPeriodicLabel: '2 months (60 days + ground)',
-    landlordFixedLabel: '2 months (60 days + ground)',
-    noGroundsPeriodic: false,
-    noGroundsFixed: false
-  }),
-  WA: Object.freeze({
-    code: 'WA',
-    name: 'Western Australia',
-    regulator: 'Consumer Protection WA',
-    bondBoard: 'BondsOnline',
-    formulaType: 'weeks',
-    bondWeeks: 4,
-    highRentThreshold: 1200,
-    highRentCap: 'uncapped',
-    petBondMax: 350,
-    petBondNote: 'Up to $350 pet bond allowed (Mar 2026 rule)',
-    rentFreqMonths: 12,
-    rentNoticeDays: 60,
-    rentNoticeLabel: '60 days',
-    rentFormRequired: true,
-    rentCpiCap: false,
-    rentRuleNote: 'Max once every 12 months across renewals; 60 days notice on mandatory Form 10.',
-    tenantPeriodicDays: 21,
-    tenantFixedDays: 30,
-    tenantPeriodicLabel: '21 days',
-    tenantFixedLabel: '30 days before expiry',
-    landlordPeriodicDays: 60,
-    landlordFixedDays: 30,
-    landlordPeriodicLabel: '60 days (no-grounds allowed)',
-    landlordFixedLabel: '30 days before expiry (Form 1C)',
-    noGroundsPeriodic: true,
-    noGroundsFixed: true
-  }),
-  SA: Object.freeze({
-    code: 'SA',
-    name: 'South Australia',
-    regulator: 'CBS South Australia',
-    bondBoard: 'Residential Bonds Online',
-    formulaType: 'weeks',
-    bondWeeks: 4,
-    highRentThreshold: 800,
-    highRentCap: '6weeks',
-    highRentWeeks: 6,
-    petBondMax: 0,
-    petBondNote: 'Separate pet bonds prohibited',
-    rentFreqMonths: 12,
-    rentNoticeDays: 60,
-    rentNoticeLabel: '60 days',
-    rentFormRequired: false,
-    rentCpiCap: false,
-    rentRuleNote: 'Max once every 12 months; 60 days written notice.',
-    tenantPeriodicDays: 28,
-    tenantFixedDays: 28,
-    tenantPeriodicLabel: '28 days (7d if served notice)',
-    tenantFixedLabel: '28 days before expiry',
-    landlordPeriodicDays: 60,
-    landlordFixedDays: 60,
-    landlordPeriodicLabel: '60-90 days (prescribed ground)',
-    landlordFixedLabel: '60 days (prescribed ground)',
-    noGroundsPeriodic: false,
-    noGroundsFixed: false
-  }),
-  TAS: Object.freeze({
-    code: 'TAS',
-    name: 'Tasmania',
-    regulator: 'CBOS Tasmania',
-    bondBoard: 'MyBond',
-    formulaType: 'weeks',
-    bondWeeks: 4,
-    highRentThreshold: null,
-    highRentCap: 'none',
-    petBondMax: 0,
-    petBondNote: 'Separate pet bonds prohibited',
-    rentFreqMonths: 12,
-    rentNoticeDays: 60,
-    rentNoticeLabel: '60 days',
-    rentFormRequired: false,
-    rentCpiCap: false,
-    rentRuleNote: 'Max once every 12 months; 60 days written notice.',
-    tenantPeriodicDays: 14,
-    tenantFixedDays: 14,
-    tenantPeriodicLabel: '14 days',
-    tenantFixedLabel: '14 days / check lease expiry',
-    landlordPeriodicDays: 42,
-    landlordFixedDays: 42,
-    landlordPeriodicLabel: '42 clear days (ground + proof)',
-    landlordFixedLabel: '42 clear days (ground + proof)',
-    noGroundsPeriodic: false,
-    noGroundsFixed: false
-  }),
-  ACT: Object.freeze({
-    code: 'ACT',
-    name: 'Australian Capital Territory',
-    regulator: 'Access Canberra',
-    bondBoard: 'ACT Revenue Office',
-    formulaType: 'weeks',
-    bondWeeks: 4,
-    highRentThreshold: null,
-    highRentCap: 'none',
-    petBondMax: 0,
-    petBondNote: 'Separate pet bonds prohibited',
-    rentFreqMonths: 12,
-    rentNoticeDays: 56,
-    rentNoticeLabel: '8 weeks (56 days)',
-    rentFormRequired: false,
-    rentCpiCap: true,
-    rentRuleNote: 'Max once every 12 months; 8 wks notice; capped at 110% Canberra Rent CPI growth unless agreed/ACAT.',
-    tenantPeriodicDays: 21,
-    tenantFixedDays: 21,
-    tenantPeriodicLabel: '3 weeks (21 days)',
-    tenantFixedLabel: '3 weeks (21 days)',
-    landlordPeriodicDays: 56,
-    landlordFixedDays: 56,
-    landlordPeriodicLabel: '8-26 weeks (prescribed ground)',
-    landlordFixedLabel: '8-26 weeks (prescribed ground)',
-    noGroundsPeriodic: false,
-    noGroundsFixed: false
-  }),
-  NT: Object.freeze({
-    code: 'NT',
-    name: 'Northern Territory',
-    regulator: 'NT Consumer Affairs',
-    bondBoard: 'NT Bond Scheme',
-    formulaType: 'weeks',
-    bondWeeks: 4,
-    highRentThreshold: null,
-    highRentCap: 'none',
-    petBondMax: 0,
-    petBondNote: 'Separate pet bonds prohibited',
-    rentFreqMonths: 6,
-    rentNoticeDays: 30,
-    rentNoticeLabel: '30 days',
-    rentFormRequired: false,
-    rentCpiCap: false,
-    rentRuleNote: 'Outlier: allowed once every 6 months with 30 days written notice.',
-    tenantPeriodicDays: 14,
-    tenantFixedDays: 14,
-    tenantPeriodicLabel: '14 days',
-    tenantFixedLabel: '14 days (by end date)',
-    landlordPeriodicDays: 60,
-    landlordFixedDays: 60,
-    landlordPeriodicLabel: '60 days (no-fault allowed)',
-    landlordFixedLabel: '60 days before expiry',
-    noGroundsPeriodic: true,
-    noGroundsFixed: true
-  })
+  const engine = CK.createCalculatorEngine(DESC);
+
+  const LAW_META = Object.freeze({
+    ruleSetId: "au-bond-notice-2026",
+    region: "AU",
+    taxYear: 2026,
+    effectiveFrom: "2026-01-01",
+    effectiveTo: "2026-12-31",
+    reviewDue: "2027-01-15",
+    authority: "NSW Fair Trading, Consumer Affairs Victoria, RTA Queensland, Consumer Protection WA, CBS South Australia, CBOS Tasmania, Access Canberra & NT Consumer Affairs",
+    officialUrl: "https://www.nsw.gov.au/housing-and-construction/renting-a-place-to-live/rental-bonds",
+    currency: "AUD",
+    timeZone: "Australia/Sydney"
+  });
+
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'au-bond-notice-state-v2',
+    mirrorV2: 'au-bond-notice-mirror-v2',
+    optIn: 'au-bond-notice-optin-v2',
+    optInGen: 'au-bond-notice-optingen-v2',
+    lang: 'au-bond-notice-lang-v1'
+  });
+
+  const DEFAULTS = Object.freeze({
+  "state": "NSW",
+  "weeklyRentAud": "600.00",
+  "leaseType": "periodic",
+  "hasPet": "no"
 });
 
-function todayIsoDate() {
-  const d = new Date();
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
-  return `${y}-${m}-${day}`;
-}
-
-function parseIsoDate(iso) {
-  if (typeof iso !== 'string') return null;
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso.trim());
-  if (!m) return null;
-  const y = Number(m[1]);
-  const mo = Number(m[2]);
-  const d = Number(m[3]);
-  const utc = new Date(Date.UTC(y, mo - 1, d));
-  if (utc.getUTCFullYear() !== y || utc.getUTCMonth() !== mo - 1 || utc.getUTCDate() !== d) {
-    return null;
+  const PRESETS = Object.freeze({
+  "nswPeriodic": {
+    "state": "NSW",
+    "weeklyRentAud": "600.00",
+    "leaseType": "periodic",
+    "hasPet": "no"
+  },
+  "vicFixed": {
+    "state": "VIC",
+    "weeklyRentAud": "650.00",
+    "leaseType": "fixed",
+    "hasPet": "no"
+  },
+  "qldRent": {
+    "state": "QLD",
+    "weeklyRentAud": "950.00",
+    "leaseType": "periodic",
+    "hasPet": "no"
+  },
+  "waPet": {
+    "state": "WA",
+    "weeklyRentAud": "650.00",
+    "leaseType": "fixed",
+    "hasPet": "yes"
   }
-  return utc;
-}
+});
 
-function toIsoDate(utcDate) {
-  const y = utcDate.getUTCFullYear();
-  const m = String(utcDate.getUTCMonth() + 1).padStart(2, '0');
-  const d = String(utcDate.getUTCDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
+  const DEFAULT_EVAL_DATE = '2026-06-01';
 
-function addDays(isoDate, days) {
-  const base = parseIsoDate(isoDate) || parseIsoDate(todayIsoDate());
-  const next = new Date(base.getTime() + Math.trunc(days) * 86400000);
-  return toIsoDate(next);
-}
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
+  }
 
-function addMonths(isoDate, months) {
-  const base = parseIsoDate(isoDate) || parseIsoDate(todayIsoDate());
-  const y = base.getUTCFullYear();
-  const m = base.getUTCMonth();
-  const d = base.getUTCDate();
-  const targetMonthIndex = m + Math.trunc(months);
-  const firstOfTarget = new Date(Date.UTC(y, targetMonthIndex, 1));
-  const lastDayOfTarget = new Date(Date.UTC(firstOfTarget.getUTCFullYear(), firstOfTarget.getUTCMonth() + 1, 0)).getUTCDate();
-  const clampedDay = Math.min(d, lastDayOfTarget);
-  return toIsoDate(new Date(Date.UTC(firstOfTarget.getUTCFullYear(), firstOfTarget.getUTCMonth(), clampedDay)));
-}
-
-const SHORT_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
-function formatAusDate(isoDate) {
-  const utc = parseIsoDate(isoDate);
-  if (!utc) return isoDate;
-  const dow = SHORT_DAYS[utc.getUTCDay()];
-  const day = utc.getUTCDate();
-  const mon = SHORT_MONTHS[utc.getUTCMonth()];
-  const year = utc.getUTCFullYear();
-  return `${dow}, ${day} ${mon} ${year}`;
-}
-
-function normalizeConfig(raw = {}) {
-  const stateCode = Object.hasOwn(STATES, raw.stateCode) ? raw.stateCode : 'NSW';
-  const rentNum = Number(raw.weeklyRent);
-  const weeklyRent = Number.isFinite(rentNum) ? Math.min(10000, Math.max(100, Math.round(rentNum))) : 650;
-  const leaseType = raw.leaseType === 'fixed' ? 'fixed' : 'periodic';
-  const hasPet = Boolean(raw.hasPet);
-  const parsedDate = parseIsoDate(raw.refDate);
-  const refDate = parsedDate ? toIsoDate(parsedDate) : todayIsoDate();
-  return { stateCode, weeklyRent, leaseType, hasPet, refDate };
-}
-
-function computeBondAndNotice(rawConfig = {}) {
-  const config = normalizeConfig(rawConfig);
-  const rule = STATES[config.stateCode];
-  const rent = config.weeklyRent;
-
-  let baseBond = null;
-  let bondTier = 'standard';
-  let bondFormulaKey = 'formulaWeeks';
-
-  if (rule.highRentThreshold !== null && rent > rule.highRentThreshold) {
-    if (rule.highRentCap === 'uncapped') {
-      baseBond = null;
-      bondTier = 'uncapped';
-      bondFormulaKey = 'formulaUncapped';
-    } else if (rule.highRentCap === '6weeks') {
-      baseBond = rent * rule.highRentWeeks;
-      bondTier = 'high-rent-6w';
-      bondFormulaKey = 'formulaSixWeeks';
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
     }
-  } else if (rule.formulaType === 'month52_12') {
-    baseBond = Math.round((rent * 52) / 12);
-    bondTier = 'month';
-    bondFormulaKey = 'formulaMonth';
-  } else {
-    baseBond = rent * rule.bondWeeks;
-    bondTier = 'standard';
-    bondFormulaKey = 'formulaWeeks';
+    return v;
   }
 
-  const petBond = config.hasPet ? rule.petBondMax : 0;
-  const totalMaxBond = baseBond === null ? null : baseBond + petBond;
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
 
-  const isFixed = config.leaseType === 'fixed';
-  const tenantNoticeDays = isFixed ? rule.tenantFixedDays : rule.tenantPeriodicDays;
-  const tenantNoticeLabel = isFixed ? rule.tenantFixedLabel : rule.tenantPeriodicLabel;
-  const landlordNoticeDays = isFixed ? rule.landlordFixedDays : rule.landlordPeriodicDays;
-  const landlordNoticeLabel = isFixed ? rule.landlordFixedLabel : rule.landlordPeriodicLabel;
-  const noGroundsAllowed = isFixed ? rule.noGroundsFixed : rule.noGroundsPeriodic;
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
 
-  const tenantVacateDate = addDays(config.refDate, tenantNoticeDays);
-  const landlordVacateDate = addDays(config.refDate, landlordNoticeDays);
-  const rentNoticeEffectiveDate = addDays(config.refDate, rule.rentNoticeDays);
-  const nextFrequencyDate = addMonths(config.refDate, rule.rentFreqMonths);
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
+  }
 
-  return {
-    config,
-    rule,
-    baseBond,
-    petBond,
-    totalMaxBond,
-    isUncapped: baseBond === null,
-    bondTier,
-    bondFormulaKey,
-    tenantNoticeDays,
-    tenantNoticeLabel,
-    landlordNoticeDays,
-    landlordNoticeLabel,
-    noGroundsAllowed,
-    tenantVacateDate,
-    landlordVacateDate,
-    rentNoticeEffectiveDate,
-    nextFrequencyDate
-  };
-}
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
+  }
 
-if (typeof module !== 'undefined') {
-  module.exports = {
-    STATE_ORDER,
-    STATES,
-    todayIsoDate,
-    parseIsoDate,
-    addDays,
-    addMonths,
-    formatAusDate,
-    normalizeConfig,
-    computeBondAndNotice
-  };
-}
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
+
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeAuBondNotice: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});
